@@ -2,44 +2,51 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Cargando recurso...</title>
+  <title>Error del sistema</title>
   <style>
     body {
       margin: 0;
       height: 100vh;
       overflow: hidden;
-      background-color: #0b0f19;
+      background-color: #05070d;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       user-select: none;
     }
 
     #fondo-falso {
-      color: #64748b;
+      color: #ef4444;
       display: flex;
       justify-content: center;
       align-items: center;
       height: 100%;
-      font-size: 1.2rem;
+      font-size: 1.4rem;
+      font-weight: bold;
+      letter-spacing: 1px;
     }
 
     .popup {
       position: fixed;
-      width: 320px;
+      width: 310px;
       background: #ece9d8;
       border: 3px solid #0054e3;
       border-radius: 6px 6px 0 0;
-      box-shadow: 6px 6px 18px rgba(0, 0, 0, 0.65);
+      box-shadow: 6px 6px 18px rgba(0, 0, 0, 0.8);
       z-index: 9999;
-      animation: pop 0.15s ease-out;
+      animation: pop 0.1s ease-out, temblor 0.25s infinite alternate;
     }
 
     @keyframes pop {
-      0% { transform: scale(0.7); }
+      0% { transform: scale(0.6); }
       100% { transform: scale(1); }
     }
 
+    @keyframes temblor {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(2px, -2px); }
+    }
+
     .popup-header {
-      background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #0066ff 88%, #003dd9 100%);
+      background: linear-gradient(180deg, #ff2a2a 0%, #c80000 100%);
       color: white;
       font-weight: bold;
       font-size: 13px;
@@ -50,7 +57,7 @@
     }
 
     .close-btn {
-      background: #e04338;
+      background: #990000;
       color: white;
       border: 1px solid white;
       border-radius: 3px;
@@ -63,12 +70,13 @@
     }
 
     .popup-body {
-      padding: 16px;
+      padding: 14px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       color: #000;
       font-size: 13px;
+      font-weight: 500;
     }
 
     .icon {
@@ -76,7 +84,7 @@
     }
 
     .popup-footer {
-      padding: 0 16px 12px;
+      padding: 0 14px 10px;
       text-align: center;
     }
 
@@ -88,44 +96,43 @@
       font-size: 12px;
       cursor: pointer;
     }
-
-    .ok-btn:active {
-      background: #dcdcdc;
-    }
   </style>
 </head>
 <body>
 
-  <div id="fondo-falso">Haz clic en cualquier parte para continuar...</div>
+  <div id="fondo-falso">⚠️ ERROR CRÍTICO DEL SISTEMA ⚠️</div>
 
   <script>
     const mensajes = [
-      "Error 0x80070005: No se pudo detener el proceso.",
-      "Advertencia: Demasiadas ventanas abiertas.",
-      "¿Seguro que quieres cerrar esta ventana?",
-      "Error crítico en sistema_broma.exe",
-      "¡Ups! Al cerrar una se abren dos más.",
-      "Detectado exceso de curiosidad.",
-      "No intentes cerrar esto, solo empeora.",
-      "Cargando 999 ventanas adicionales..."
+      "Error 0x80070005: Acceso denegado al cerrar.",
+      "¡No puedes detener este proceso!",
+      "Advertencia: Multiplicación de ventanas activa.",
+      "Error fatal en explorer.exe",
+      "Al cerrar una ventana se abren 3 más.",
+      "Sistema sobrecargado de avisos.",
+      "¿De verdad pensabas que era un tuit?",
+      "Imposible cancelar la operación."
     ];
 
     let contador = 0;
-    const MAX_VENTANAS = 60; // Tope para no saturar su navegador
-    let iniciado = false;
+    const MAX_VENTANAS = 120;
+    let audioCtx = null;
 
     function pitido() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(520, ctx.currentTime);
-        gain.gain.setValueAtTime(0.04, ctx.currentTime);
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(480 + Math.random() * 250, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.08);
+        osc.stop(audioCtx.currentTime + 0.06);
       } catch (e) {}
     }
 
@@ -137,8 +144,8 @@
       const popup = document.createElement("div");
       popup.className = "popup";
 
-      const maxX = Math.max(20, window.innerWidth - 340);
-      const maxY = Math.max(20, window.innerHeight - 160);
+      const maxX = Math.max(10, window.innerWidth - 320);
+      const maxY = Math.max(10, window.innerHeight - 150);
       popup.style.left = Math.floor(Math.random() * maxX) + "px";
       popup.style.top = Math.floor(Math.random() * maxY) + "px";
 
@@ -146,11 +153,11 @@
 
       popup.innerHTML = `
         <div class="popup-header">
-          <span>⚠️ Aviso del Sistema (${contador})</span>
+          <span>🛑 Alerta Crítica (${contador})</span>
           <button class="close-btn">X</button>
         </div>
         <div class="popup-body">
-          <div class="icon">⚠️</div>
+          <div class="icon">❌</div>
           <div>${texto}</div>
         </div>
         <div class="popup-footer">
@@ -158,8 +165,8 @@
         </div>
       `;
 
-      // Al pulsar X o Aceptar, se multiplica
       const multiplicar = () => {
+        crearPopup();
         crearPopup();
         crearPopup();
       };
@@ -170,19 +177,16 @@
       document.body.appendChild(popup);
     }
 
-    function arrancarBroma() {
-      if (iniciado) return;
-      iniciado = true;
-      document.getElementById("fondo-falso").textContent = "Iniciando secuencia...";
+    // Arranca automáticamente al abrir la web y desbloquea audio al primer movimiento/clic
+    window.addEventListener("DOMContentLoaded", () => {
       crearPopup();
       setInterval(() => {
         if (contador < MAX_VENTANAS) crearPopup();
-      }, 900);
-    }
+      }, 180);
+    });
 
-    // Arranca al hacer clic o pulsar cualquier tecla
-    document.addEventListener("click", arrancarBroma);
-    document.addEventListener("keydown", arrancarBroma);
+    document.addEventListener("mousemove", pitido, { once: true });
+    document.addEventListener("click", pitido, { once: true });
   </script>
 
 </body>
